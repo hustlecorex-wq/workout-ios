@@ -1,0 +1,122 @@
+# Workout for iPhone: public build mirror of the Workout folder in the private iphone-apps repo (scripts/mirror.mjs). Started by hand only.
+# ---------------------------------------------------------------------------
+# iPhone apps: compile check, or archive + sign + upload to TestFlight.
+#
+# WHY A HOSTED MAC: the dev machine is Windows, so there is no other way to
+# run Xcode. Same approach as BOWT's ios-release.yml (bowt-fitness-dashboard),
+# whose comments record every failure mode met there.
+#
+# WHAT IT COSTS: macOS minutes bill 10x against GitHub Free's 2,000 included
+# minutes, then $0.062/min. A compile check of one shell app is ~3-4 minutes,
+# an archive + upload ~6-10. Button-triggered only, never on push, so every
+# macOS minute is a decision.
+#
+# INPUTS
+#   apps: comma list of folders with an app.env: Tick,Bookshelf,Domov,HQ,Workout,MorningFocus,Learning
+#   mode: compile    = simulator build, no signing, no Apple account needed
+#         screens    = each app on the newest iPhone Pro simulator, screenshots in the log
+#         testflight = signed archive, uploaded to TestFlight
+#
+# SECRETS (testflight only)
+#   APP_STORE_CONNECT_ISSUER_ID       App Store Connect -> Users and Access -> Integrations
+#   APP_STORE_CONNECT_KEY_IDENTIFIER  the key's ID
+#   APP_STORE_CONNECT_PRIVATE_KEY     the whole .p8, newlines intact
+#   CERTIFICATE_PRIVATE_KEY           PEM RSA key of the team distribution certificate
+#                                     K6HJ78AT5Z (shared with BOWT; the team is at the
+#                                     limit of three, so CI must reuse one, see README)
+# ---------------------------------------------------------------------------
+name: iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Folders to build, comma separated (Tick,Bookshelf,Domov,HQ,Workout,MorningFocus,FocusBelt,Learning)'
+        default: 'Workout'
+      mode:
+        description: 'compile = simulator check, snapshots = render widgets to PNG, screens = simulator screenshots, testflight = signed upload'
+        type: choice
+        options: [compile, snapshots, screens, testflight]
+        default: compile
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      APPS: ${{ inputs.apps }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Upload is refused below the iOS 26 SDK, and only at the very last step.
+      # Ten seconds here instead of a full paid archive.
+      - name: Select newest Xcode and verify the iOS SDK
+        run: |
+          set -e
+          NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEWEST" ] || { echo "::error::No Xcode on this runner."; exit 1; }
+          sudo xcode-select -s "$NEWEST/Contents/Developer"
+          xcodebuild -version
+          SDK=$(xcodebuild -showsdks | grep -o 'iphoneos[0-9][0-9.]*' | sed 's/iphoneos//' | sort -V | tail -1)
+          echo "Newest iOS SDK: $SDK"
+          [ "${SDK%%.*}" -ge 26 ] || { echo "::error::iOS SDK $SDK is below 26. Move to a newer runner image."; exit 1; }
+
+      - name: Preflight - signing credentials
+        if: inputs.mode == 'testflight'
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          fail() { echo "::error::PREFLIGHT: $1"; exit 1; }
+          [ -n "$APP_STORE_CONNECT_ISSUER_ID" ] || fail "APP_STORE_CONNECT_ISSUER_ID is empty."
+          [ -n "$APP_STORE_CONNECT_KEY_IDENTIFIER" ] || fail "APP_STORE_CONNECT_KEY_IDENTIFIER is empty."
+          for v in APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            val="${!v}"
+            printf '%s' "$val" | grep -q -- '-----BEGIN' || fail "$v is not a PEM key."
+            [ "$(printf '%s\n' "$val" | grep -c '')" -ge 3 ] || fail "$v lost its newlines."
+          done
+          echo "Credentials look well-formed."
+
+      - name: Install tools
+        run: |
+          brew install xcodegen
+          if [ "$MODE" = "testflight" ]; then pipx install codemagic-cli-tools; fi
+
+      - name: Set up JDK 17 (Workout's Kotlin build)
+        if: contains(inputs.apps, 'Workout')
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Initialize signing keychain
+        if: inputs.mode == 'testflight'
+        run: keychain initialize
+
+      - name: Build
+        env:
+          # Workout's sync links, baked into its Info.plist by Workout/postgen.sh.
+          WORKOUT_SUPABASE_URL: ${{ secrets.WORKOUT_SUPABASE_URL }}
+          WORKOUT_SUPABASE_KEY: ${{ secrets.WORKOUT_SUPABASE_KEY }}
+          WORKOUT_BODY_TOKEN: ${{ secrets.WORKOUT_BODY_TOKEN }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash scripts/ci-build.sh
+
+      # Compiler output, so a red run can be read without opening the web UI.
+      - name: Upload logs
+        if: always()
+        # The account-wide artifact quota can be full. That must not turn a good build red.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs/
+          retention-days: 5
+          if-no-files-found: ignore

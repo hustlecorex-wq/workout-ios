@@ -1,0 +1,9 @@
+# The Gradle wrapper script runs on the macOS runner: LF, and executable in git.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.kts text eol=lf
+*.toml text eol=lf
+*.properties text eol=lf
+*.jar binary
+*.ttf binary
+*.png binary

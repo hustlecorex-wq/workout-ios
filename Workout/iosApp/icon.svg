@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 76 76" width="1024" height="1024">
+  <!-- The Android adaptive launcher icon (res/drawable/ic_launcher_bg.xml and
+       ic_launcher_foreground.xml), redrawn as SVG on its 108-unit canvas and cropped
+       to the visible middle. Source for Resources/Assets.xcassets/AppIcon.appiconset. -->
+  <defs>
+    <radialGradient id="bg" cx="54" cy="54" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171D08"/>
+      <stop offset="1" stop-color="#07080A"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="25" y1="25" x2="83" y2="83" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FFA6"/>
+      <stop offset="0.6" stop-color="#C4E83C"/>
+      <stop offset="1" stop-color="#8FB320"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="108" height="108" fill="url(#bg)"/>
+  <path d="M54,25.5 A28.5,28.5 0 1 1 54,82.5 A28.5,28.5 0 1 1 54,25.5 Z" fill="none" stroke="#1D2410" stroke-width="7"/>
+  <path d="M54,25.5 A28.5,28.5 0 1 1 25.5,54" fill="none" stroke="url(#ring)" stroke-width="7" stroke-linecap="round"/>
+  <path fill="#9DC12A" d="M41.25,48 h0.75 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-0.75 a1.5,1.5 0 0 1 -1.5,-1.5 v-9 a1.5,1.5 0 0 1 1.5,-1.5 z"/>
+  <path fill="#9DC12A" d="M66,48 h0.75 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-0.75 a1.5,1.5 0 0 1 -1.5,-1.5 v-9 a1.5,1.5 0 0 1 1.5,-1.5 z"/>
+  <path fill="#9DC12A" d="M49.75,51.75 h8.5 a1,1 0 0 1 1,1 v2.5 a1,1 0 0 1 -1,1 h-8.5 a1,1 0 0 1 -1,-1 v-2.5 a1,1 0 0 1 1,-1 z"/>
+  <path fill="#D2F65A" d="M46.15,45 h0.7 a1.9,1.9 0 0 1 1.9,1.9 v14.2 a1.9,1.9 0 0 1 -1.9,1.9 h-0.7 a1.9,1.9 0 0 1 -1.9,-1.9 v-14.2 a1.9,1.9 0 0 1 1.9,-1.9 z"/>
+  <path fill="#D2F65A" d="M61.15,45 h0.7 a1.9,1.9 0 0 1 1.9,1.9 v14.2 a1.9,1.9 0 0 1 -1.9,1.9 h-0.7 a1.9,1.9 0 0 1 -1.9,-1.9 v-14.2 a1.9,1.9 0 0 1 1.9,-1.9 z"/>
+</svg>

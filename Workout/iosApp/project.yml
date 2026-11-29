@@ -1,0 +1,123 @@
+# XcodeGen spec. The build machine runs `xcodegen` here to make Workout.xcodeproj; the
+# project file itself is never committed (see .gitignore).
+#
+# The app is Kotlin: ../shared (Compose Multiplatform) is compiled into a static
+# framework named Shared, and the only Swift is App/AppDelegate.swift, which puts
+# MainViewControllerKt.MainViewController() in the window.
+#
+# HOW THE KOTLIN FRAMEWORK REACHES XCODE: a Run Script phase calls Gradle's
+# embedAndSignAppleFrameworkForXcode, the standard Kotlin Multiplatform path, rather
+# than a prebuild.sh that builds an XCFramework. Chosen because it is the more robust
+# of the two here:
+#   - Gradle reads Xcode's CONFIGURATION, SDK_NAME and ARCHS, so it builds exactly the
+#     one slice this build needs: Debug for the simulator in a CI compile check,
+#     Release for the device in a TestFlight archive. An XCFramework prebuild would
+#     have to guess the mode and link both slices every time, roughly doubling the
+#     slowest step (the Kotlin/Native link).
+#   - The Compose Multiplatform Gradle plugin hooks the same task to copy the Compose
+#     resources (the Inter font files) into the .app. With an XCFramework they would
+#     need a second copy step written by hand.
+#   - It needs ENABLE_USER_SCRIPT_SANDBOXING = NO (set below), and JDK 17, which the
+#     iOS workflow sets up whenever Workout is in the build list.
+name: Workout
+options:
+  bundleIdPrefix: com.hustlecorex
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CODE_SIGN_STYLE: Manual
+targets:
+  Workout:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: App
+      - path: Resources
+    preBuildScripts:
+      - name: Build the Kotlin framework (shared)
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          # CI exports JAVA_HOME (actions/setup-java). On a Mac without it, ask macOS.
+          if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+            JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home 2>/dev/null || true)"
+            export JAVA_HOME
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew --console=plain :shared:embedAndSignAppleFrameworkForXcode
+    info:
+      path: App/Info.plist
+      properties:
+        # "Workout" alone is refused at upload (ITMS-90129): Apple reserves the name of its own
+        # Workout app. Bundle name and Home Screen name both use the App Store Connect record name.
+        CFBundleName: HCX Workout
+        CFBundleDisplayName: HCX Workout
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppIdentifierPrefix: $(AppIdentifierPrefix)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        # Compose Multiplatform refuses to start without this (its Info.plist check):
+        # it lets the UI run at 120 Hz on ProMotion iPhones.
+        CADisableMinimumFrameDurationOnPhone: true
+        # The app is dark only, like the Android build, so the status bar is light.
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Portrait only is allowed when the app opts out of iPad multitasking.
+        UIRequiresFullScreen: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        # Tick's widget opens workout://open.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hustlecorex.workout
+            CFBundleURLSchemes: [workout]
+    entitlements:
+      path: App/Workout.entitlements
+      properties:
+        # The first group is this app's own (its Supabase and Body app keys); the
+        # second is the one Tick writes its device token into.
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.hustlecorex.workout
+          - $(AppIdentifierPrefix)com.mikolas.tick.shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hustlecorex.workout
+        # Target level: XcodeGen's iOS app preset sets 1,2 here, which beats the project setting.
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_NAME: Workout
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: HCX Workout
+        # Where embedAndSignAppleFrameworkForXcode leaves Shared.framework.
+        FRAMEWORK_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        # Shared is a static framework. The system frameworks only the Kotlin side
+        # uses are named too, so the link never depends on autolinking them.
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -framework
+          - Shared
+          - -framework
+          - AVFAudio
+          - -framework
+          - PhotosUI
+          - -framework
+          - UserNotifications
+          - -framework
+          - Security
+          - -framework
+          - WebKit
+        # The Kotlin side has no x86_64 simulator slice (iosSimulatorArm64 only), and
+        # the CI runners are Apple Silicon. Without this a generic simulator build
+        # asks Gradle for x86_64 too.
+        "ARCHS[sdk=iphonesimulator*]": arm64

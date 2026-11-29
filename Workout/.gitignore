@@ -1,0 +1,8 @@
+# Local Gradle and Kotlin state (the repo root ignores these too; kept here so the
+# folder is safe to copy on its own).
+.gradle/
+.kotlin/
+build/
+local.properties
+hs_err_pid*.log
+replay_pid*.log
