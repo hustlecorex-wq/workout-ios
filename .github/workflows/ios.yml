@@ -106,8 +106,10 @@ jobs:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
-          BUILD_NUMBER: ${{ github.run_number }}
-        run: bash scripts/ci-build.sh
+          RUN_NUMBER: ${{ github.run_number }}
+        # The private repo's runs already uploaded builds up to 32. A build number at or under
+        # that is not a newer build to TestFlight, so the mirror's run count starts at 100.
+        run: BUILD_NUMBER=$((RUN_NUMBER + 100)) bash scripts/ci-build.sh
 
       # Compiler output, so a red run can be read without opening the web UI.
       - name: Upload logs
