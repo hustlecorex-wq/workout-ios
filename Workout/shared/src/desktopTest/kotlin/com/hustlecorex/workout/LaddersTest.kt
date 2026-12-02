@@ -98,7 +98,7 @@ class LaddersTest {
 
     @Test
     fun `v21 is the gym week, upper and lower in turn, each lifting day with a home twin`() {
-        assertEquals(34, PROGRAM_VERSION)
+        assertEquals(35, PROGRAM_VERSION)
         assertEquals(listOf("Upper A", "Lower A", "Upper B", "Lower B", "Upper C"), LIFT_DAYS.map { BUILD_DAYS.getValue(it).title })
         assertEquals(LIFT_DAYS.map { BUILD_DAYS.getValue(it).title + " · Home" }, LIFT_DAYS.map { HOME_DAYS.getValue(it).title })
         assertTrue(BUILD_DAYS.getValue(DayKey.SUNDAY).isRest)

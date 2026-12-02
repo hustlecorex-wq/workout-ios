@@ -141,6 +141,7 @@ private fun mk(
     ss: String? = null,
     rir: String? = null,
     ssRest: Int? = null,
+    bwFinisher: Boolean = false,
 ): PlannedExercise = PlannedExercise(
     id = eid(),
     name = name,
@@ -154,6 +155,7 @@ private fun mk(
     ssGroup = ss,
     rir = rir,
     ssRest = ssRest,
+    bwFinisher = bwFinisher,
 )
 
 // Names referenced from more than one day, so a rename stays one edit.
@@ -320,13 +322,17 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "On the bar. Holds at about 80% of your best, stop when the hips drop. Too hard? Tap Easier",
             ),
             // A: the classic pull + push pair on one tower. Swap the belt plates in the 90 s.
+            // v35 (his ask, 2026-12-02): 4 sets each, the 4th with the belt off,
+            // bodyweight, max reps. Dips went from 3 sets to 4 for it.
             mk(
                 WEIGHTED_PULL_UP, 4, "5-8", kind = MAIN, weighted = true, rest = 180, rir = "1-2", ss = "A", ssRest = 90,
-                note = "Belt or vest. Dead hang at the bottom, chest to the bar. The heavy pull of the week",
+                bwFinisher = true,
+                note = "Belt or vest. Dead hang at the bottom, chest to the bar. The heavy pull of the week. Set 4: belt off, bodyweight, max reps",
             ),
             mk(
-                "Weighted Dip", 3, "6-10", kind = MAIN, weighted = true, rest = 150, rir = "1-2", ss = "A", ssRest = 90,
-                note = "Bars, belt or vest. Torso forward, shoulders below the elbows at the bottom",
+                "Weighted Dip", 4, "6-10", kind = MAIN, weighted = true, rest = 150, rir = "1-2", ss = "A", ssRest = 90,
+                bwFinisher = true,
+                note = "Bars, belt or vest. Torso forward, shoulders below the elbows at the bottom. Set 4: belt off, bodyweight, max reps",
             ),
             // B: back + side delts. The cable closest to the row.
             mk(
@@ -712,7 +718,8 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
                 if (norm(ex.name) in KEEP_IN_FULL) ex.copy(id = eid())
                 // Fewer sets AND further from failure: the deload is for
                 // recovering, so nothing in it is taken closer than 3 reps.
-                else ex.copy(id = eid(), sets = maxOf(1L, jsRound(ex.sets * 0.55)).toInt(), rir = ex.rir?.let { "3+" })
+                // A deload has no max-reps set, so the bodyweight finisher goes too.
+                else ex.copy(id = eid(), sets = maxOf(1L, jsRound(ex.sets * 0.55)).toInt(), rir = ex.rir?.let { "3+" }, bwFinisher = false)
             },
         )
     }
@@ -722,7 +729,7 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
 // ─── The program ──────────────────────────────────────────────────────────
 
 /** Bump on every plan revision. Must track WorkoutProgram's own `version` field. */
-const val PROGRAM_VERSION = 34
+const val PROGRAM_VERSION = 35
 
 /**
  * Brings a program already sitting in Room up to PROGRAM_VERSION, ported from

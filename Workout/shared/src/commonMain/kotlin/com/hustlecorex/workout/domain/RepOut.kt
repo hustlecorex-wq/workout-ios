@@ -200,12 +200,23 @@ fun bodyUnder(name: String, machine: Boolean): Double =
  * last load was used for two or more sets, that one (a load taken down after
  * set 1 settles on the lighter one).
  */
-fun workingSets(sets: List<PrevSet>): List<PrevSet> {
-    if (sets.isEmpty()) return sets
+fun workingSets(all: List<PrevSet>): List<PrevSet> {
+    if (all.isEmpty()) return all
+    // v35: a bodyweight set after loaded ones (the belt-off max set) is not
+    // the lift's load, so it never decides the working sets.
+    val sets = loadedPart(all)
     val lastLoad = sets.last().weight
     val load = if (sets.count { it.weight == lastLoad } >= 2) lastLoad else sets.maxOf { it.weight }
     return sets.filter { it.weight == load }
 }
+
+/** The sets before a trailing run of bodyweight sets, when anything before them carried load. */
+fun loadedPart(sets: List<PrevSet>): List<PrevSet> =
+    if (sets.any { it.weight > 0.0 }) sets.dropLastWhile { it.weight <= 0.0 } else sets
+
+/** The trailing bodyweight sets after loaded ones: the belt-off finisher. Empty when there are none. */
+fun finisherPart(sets: List<PrevSet>): List<PrevSet> =
+    if (sets.any { it.weight > 0.0 }) sets.takeLastWhile { it.weight <= 0.0 } else emptyList()
 
 /**
  * What one session says, in reps to failure at its load:
@@ -457,7 +468,7 @@ fun adjustAfterSet(ex: SessionExercise, index: Int): SessionExercise {
     val todo = ((index + 1)..sets.lastIndex).filter { j ->
         val c = sets[j]
         val g = sugs.getOrNull(j)
-        !c.done && g != null && c.reps == g.reps && c.weight == g.weight
+        !c.done && g != null && !g.finisher && c.reps == g.reps && c.weight == g.weight
     }
     if (todo.isEmpty()) return ex
 

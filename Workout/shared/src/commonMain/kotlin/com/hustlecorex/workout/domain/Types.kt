@@ -149,6 +149,12 @@ data class PlannedExercise(
      * sets when the other station is taken). Null means `rest`.
      */
     val ssRest: Int? = null,
+    /**
+     * v35: the LAST set comes off the belt: bodyweight, as many reps as he
+     * can. The sets before it are the weighted lift as usual (his ask,
+     * 2026-12-02, for Wednesday's weighted pull-ups and dips).
+     */
+    val bwFinisher: Boolean = false,
 )
 
 @Serializable
@@ -248,6 +254,8 @@ data class Suggestion(
     val mode: LoadMode? = null,
     /** v32: the rep-out set. `reps` is the least to get, then as many as he can. */
     val repOut: Boolean = false,
+    /** v35: the bodyweight max-reps set after a weighted lift. The live adjust leaves it alone. */
+    val finisher: Boolean = false,
 )
 
 enum class TrendDirection { UP, FLAT, DOWN, NEW }
@@ -431,7 +439,7 @@ data class ActiveSession(
 // 29 (v32): the lying leg curl is the standing single-leg curl on Thursday and Saturday.
 // 30 (v33): the mobility primer after every warm-up, stretches hold a fixed time.
 // 31 (v34): the primers keep only gym-normal moves, one Mobility routine replaces two.
-const val SUGGESTION_RULE_VERSION = 31
+const val SUGGESTION_RULE_VERSION = 32
 
 // ─── What gets logged ─────────────────────────────────────────────────────
 

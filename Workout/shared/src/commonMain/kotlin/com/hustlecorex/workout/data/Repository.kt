@@ -836,6 +836,7 @@ class WorkoutRepository(
             deload = ctx.deload,
             machine = mode == LoadMode.MACHINE,
             rir = p.rir,
+            bwFinisher = p.bwFinisher,
         ).let { base ->
             // v25: at the top of the range ON A BAND the next step is a lighter band, not a vest.
             if (mode == LoadMode.BODYWEIGHT && canUseBand(p.name)) adjustForBand(p.reps, sessions, base) else base

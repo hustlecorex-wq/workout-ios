@@ -94,7 +94,7 @@ class RealHistorySimTest {
                 }
                 val rec = if (mode == LoadMode.WEIGHTED) w else b
                 val sug = suggestExercise(p.name, p.reps, p.sets, mode == LoadMode.WEIGHTED, p.timed,
-                    rec?.sessions.orEmpty(), p.kind, eq, rec?.fatigued.orEmpty())
+                    rec?.sessions.orEmpty(), p.kind, eq, rec?.fatigued.orEmpty(), bwFinisher = p.bwFinisher)
                 sug.firstOrNull()?.mode?.let { mode = it }
                 Triple(p.name, mode, sug)
             }
@@ -124,7 +124,10 @@ class RealHistorySimTest {
         val wed = build(DayKey.WEDNESDAY).associateBy { it.first }
         // Weighted dip 9,8,8 at 30 on 6-10 (compound): the early sets one past the best (10), the rep-out beats the 8.
         assertEquals(30.0, wed.getValue("Weighted Dip").third[0].weight, 0.0)
-        assertEquals(listOf(10, 10, 9), wed.getValue("Weighted Dip").third.map { it.reps })
+        // v35: then the belt comes off for a bodyweight max set (no finisher logged yet: the top of the range).
+        assertEquals(listOf(10, 10, 9, 10), wed.getValue("Weighted Dip").third.map { it.reps })
+        assertEquals(0.0, wed.getValue("Weighted Dip").third[3].weight, 0.0)
+        assertEquals(0.0, wed.getValue("Weighted Pull-Up").third[3].weight, 0.0)
         // The heavy 28 kg x 3 re-based onto 5-8 from its estimated max.
         val wpu = wed.getValue("Weighted Pull-Up").third[0]
         assertTrue("pull-up ${wpu.weight}", wpu.weight in 16.0..22.0)

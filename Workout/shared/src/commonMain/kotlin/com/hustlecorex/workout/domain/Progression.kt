@@ -238,8 +238,18 @@ fun suggestExercise(
     machine: Boolean = false,
     /** v32: the plan's reps in reserve ("0-1", "1-2"). Decides the rep-out's effort. */
     rir: String? = null,
+    /** v35: the last set is bodyweight, max reps (PlannedExercise.bwFinisher). */
+    bwFinisher: Boolean = false,
 ): List<Suggestion> {
     val n = maxOf(1, sets)
+
+    // v35: the belt-off finisher. The sets before it run the usual rule on the
+    // loaded sets of each session; the last set beats the last finisher.
+    if (bwFinisher && weighted && !machine && !timed && n >= 2 && !isMaxTest(name)) {
+        val loaded = history.map { loadedPart(it) }
+        val main = suggestExercise(name, target, n - 1, true, false, loaded, kind, equipment, fatigued, deload, false, rir)
+        return main + finisherSuggestion(target, history)
+    }
     val sessions = history.mapIndexed { i, s -> s to (fatigued.getOrNull(i) == true) }.filter { it.first.isNotEmpty() }
 
     // 0. The end-of-block max test. Always one all-out set, so a set taken to
@@ -358,6 +368,18 @@ fun suggestExercise(
         val p = pick(last.working, i)
         if (p.reps >= max) Suggestion(max, workKg, "At the top. Hold $max", Tone.HOLD)
         else Suggestion(p.reps + 1, workKg, "${p.reps} last time. One more", Tone.UP)
+    }
+}
+
+/** The belt-off max set: beat the newest finisher he logged. */
+private fun finisherSuggestion(target: String, history: List<List<PrevSet>>): Suggestion {
+    val best = history.asSequence().map { finisherPart(it) }.firstOrNull { it.isNotEmpty() }
+        ?.filter { it.reps in 1..TYPO_OPEN_CAP }?.maxOfOrNull { it.reps }
+    return if (best == null) {
+        val start = parseRepTarget(target)?.takeIf { !it.open }?.max?.toInt() ?: defaultRepsFromTarget(target)
+        Suggestion(start, 0.0, "Belt off. Bodyweight, max reps. Log what you get", Tone.HOLD, repOut = true, finisher = true)
+    } else {
+        Suggestion(best + 1, 0.0, "Belt off. Bodyweight, max reps. Beat $best", Tone.UP, repOut = true, finisher = true)
     }
 }
 
