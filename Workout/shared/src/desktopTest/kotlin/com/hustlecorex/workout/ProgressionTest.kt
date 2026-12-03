@@ -440,13 +440,13 @@ class ProgressionTest {
         assertEquals("Upper B", BUILD_DAYS[DayKey.FRIDAY]!!.title)
         assertEquals("Lower B", BUILD_DAYS[DayKey.SATURDAY]!!.title)
         assertEquals("Upper C", BUILD_DAYS[DayKey.MONDAY]!!.title)
-        assertEquals(11, BUILD_DAYS[DayKey.WEDNESDAY]!!.exercises.size)
+        assertEquals(12, BUILD_DAYS[DayKey.WEDNESDAY]!!.exercises.size) // v38: + muscle-up
         // v22: Thursday lost its two skills, Sunday its HSPU.
         // v31: the three neck days (Mon, Thu, Sat) end with the dumbbell shrug.
         // v33: every lifting day has one more row, the mobility primer after the warm-up.
-        assertEquals(9, BUILD_DAYS[DayKey.THURSDAY]!!.exercises.size)
+        assertEquals(10, BUILD_DAYS[DayKey.THURSDAY]!!.exercises.size) // v38: + handstand
         assertEquals(11, BUILD_DAYS[DayKey.FRIDAY]!!.exercises.size) // v37: + cable rear delt fly
-        assertEquals(13, BUILD_DAYS[DayKey.SATURDAY]!!.exercises.size) // v36: + Bayesian curl
+        assertEquals(14, BUILD_DAYS[DayKey.SATURDAY]!!.exercises.size) // v36: + Bayesian curl, v38: + handstand
         assertEquals(12, BUILD_DAYS[DayKey.MONDAY]!!.exercises.size) // v36: + pec deck
         // v26: supersets at the gym, his call. The home twins stay straight sets.
         assertTrue(BUILD_DAYS.values.any { d -> d.exercises.any { it.ssGroup != null } })

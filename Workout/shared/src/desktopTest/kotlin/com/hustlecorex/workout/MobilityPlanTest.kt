@@ -155,13 +155,14 @@ class MobilityPlanTest {
     }
 
     @Test
-    fun `every lifting day opens with the warm-up then its primer, upper on handstand days`() {
+    fun `every lifting day opens with the warm-up then its primer, upper on the upper days`() {
         (BUILD_DAYS.values + HOME_DAYS.values).filter { !it.isRest }.forEach { day ->
             val names = day.exercises.map { it.name }
             val primer = names.getOrNull(1)
             assertTrue("${day.title} primer second, got $primer", primer == UPPER_PRIMER || primer == LOWER_PRIMER)
-            val handstand = names.any { it.contains("Handstand", ignoreCase = true) && !it.contains("Push", ignoreCase = true) }
-            if (handstand) assertEquals("${day.title} is a handstand day", UPPER_PRIMER, primer)
+            // v38: the handstand runs on the leg days too; there the lower primer stays, the
+            // warm-up's wrist prep and the first easy hold open the shoulders.
+            assertEquals(day.title, if (day.title.startsWith("Upper")) UPPER_PRIMER else LOWER_PRIMER, primer)
         }
     }
 }

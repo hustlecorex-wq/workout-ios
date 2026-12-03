@@ -179,20 +179,21 @@ class SkillLadderTest {
     // ─── Where the handstand sits in the week ─────────────────────────────
 
     @Test
-    fun `the handstand is the first block after the warm-up on Monday, Wednesday and Friday`() {
-        listOf(DayKey.MONDAY, DayKey.WEDNESDAY, DayKey.FRIDAY).forEach { d ->
+    fun `the handstand is the first block after the warm-up on every lifting day`() {
+        // v38, his ask: every lifting day until mastered, leg days included.
+        listOf(DayKey.MONDAY, DayKey.WEDNESDAY, DayKey.THURSDAY, DayKey.FRIDAY, DayKey.SATURDAY).forEach { d ->
             val names = BUILD_DAYS.getValue(d).exercises.map { it.name }
             assertEquals("$d warm-up first", "Quick Warm Up", names[0])
-            // v33: the upper primer sits between the warm-up and the handstand.
-            assertEquals("$d primer second", "Upper Primer", names[1])
+            // v33: the primer sits between the warm-up and the handstand.
+            assertTrue("$d primer second", names[1].endsWith("Primer"))
             assertEquals("$d handstand third", friday, names[2])
             assertEquals("$d handstand ladder", "handstand", holdLadderFor(names[2])?.id)
         }
     }
 
     @Test
-    fun `the handstand sits on no other day, so the leg days keep the pull skills`() {
-        listOf(DayKey.SUNDAY, DayKey.TUESDAY, DayKey.THURSDAY, DayKey.SATURDAY).forEach { d ->
+    fun `the handstand sits on no rest day`() {
+        listOf(DayKey.SUNDAY, DayKey.TUESDAY).forEach { d ->
             val ids = BUILD_DAYS.getValue(d).exercises.mapNotNull { if (it.timed) holdLadderFor(it.name)?.id else null }
             assertTrue("$d has the handstand", "handstand" !in ids)
         }

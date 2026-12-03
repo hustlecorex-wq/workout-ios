@@ -442,7 +442,8 @@ data class ActiveSession(
 // 32 (v35): Wednesday's belt-off max set after the pull-ups and dips.
 // 33 (v36): the pec deck on Monday, a second cable curl on Saturday, rest by the research.
 // 34 (v37): the cable rear delt fly on Friday.
-const val SUGGESTION_RULE_VERSION = 34
+// 35 (v38): the handstand every lifting day, the muscle-up Wednesday and Saturday.
+const val SUGGESTION_RULE_VERSION = 35
 
 // ─── What gets logged ─────────────────────────────────────────────────────
 

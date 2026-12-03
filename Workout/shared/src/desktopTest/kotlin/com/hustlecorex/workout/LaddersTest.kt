@@ -98,7 +98,7 @@ class LaddersTest {
 
     @Test
     fun `v21 is the gym week, upper and lower in turn, each lifting day with a home twin`() {
-        assertEquals(37, PROGRAM_VERSION)
+        assertEquals(38, PROGRAM_VERSION)
         assertEquals(listOf("Upper A", "Lower A", "Upper B", "Lower B", "Upper C"), LIFT_DAYS.map { BUILD_DAYS.getValue(it).title })
         assertEquals(LIFT_DAYS.map { BUILD_DAYS.getValue(it).title + " · Home" }, LIFT_DAYS.map { HOME_DAYS.getValue(it).title })
         assertTrue(BUILD_DAYS.getValue(DayKey.SUNDAY).isRest)
@@ -125,7 +125,7 @@ class LaddersTest {
         assertEquals(18.0, plannedMuscleSets(program)[Muscle.CHEST]!!, 0.01)
         assertEquals(19.0, plannedMuscleSets(program)[Muscle.BICEPS]!!, 0.01)
         // v22: one hard day each for the muscle-up and the HSPU.
-        assertEquals(4, sets("Muscle-Up"))
+        assertEquals(7, sets("Muscle-Up")) // v38: Wednesday 3 + Saturday 4
         assertEquals(3, sets("Handstand Push-Up"))
         assertEquals(8, sets("Standing Calf Raise"))
     }
@@ -172,8 +172,8 @@ class LaddersTest {
             assertTrue("${e.name} needs gym kit", implementOf(e.name) !in gymOnly)
             assertTrue("${e.name} needs rings or a bar", !e.name.contains("Ring") && !e.name.contains("Pull-Up") && !e.name.contains("Lever"))
         }
-        // The handstand still moves forward at home: same block, same days.
-        listOf(DayKey.MONDAY, DayKey.WEDNESDAY, DayKey.FRIDAY).forEach { d ->
+        // The handstand still moves forward at home: same block, same days (v38: every lifting day).
+        LIFT_DAYS.forEach { d ->
             assertEquals("handstand", skillIds(d, HOME_DAYS).first())
         }
     }
@@ -182,14 +182,16 @@ class LaddersTest {
     fun `the skills sit first, and Thursday gives the elbows a light day`() {
         val days = LIFT_DAYS.associateWith { skillIds(it) }
         fun on(id: String) = LIFT_DAYS.filter { id in days.getValue(it) }
-        assertEquals(listOf(DayKey.WEDNESDAY, DayKey.FRIDAY, DayKey.MONDAY), on("handstand"))
+        // v38, his ask: the handstand every lifting day until mastered.
+        assertEquals(LIFT_DAYS, on("handstand"))
         assertEquals(listOf(DayKey.WEDNESDAY, DayKey.SATURDAY), on("frontlever"))
         // v22, from the review pass: the back lever starts from zero, so once a week this block.
         assertEquals(listOf(DayKey.MONDAY), on("backlever"))
-        assertEquals(listOf(DayKey.SATURDAY), on("muscleup"))
+        // v38: the muscle-up twice a week, 72 h apart.
+        assertEquals(listOf(DayKey.WEDNESDAY, DayKey.SATURDAY), on("muscleup"))
         assertEquals(listOf(DayKey.FRIDAY), on("hspu"))
-        // Thursday trains no skill at all. Its warm-up practises the transition, feet down.
-        assertTrue(days.getValue(DayKey.THURSDAY).none { it != "legraise" })
+        // Thursday trains no elbow skill: only the wall handstand (v38). Its warm-up practises the transition, feet down.
+        assertTrue(days.getValue(DayKey.THURSDAY).none { it != "legraise" && it != "handstand" })
         assertTrue(BUILD_DAYS.getValue(DayKey.THURSDAY).exercises.first().note!!.contains("transitions"))
         // Every skill comes before every plain lift of its day.
         LIFT_DAYS.forEach { d ->
@@ -302,9 +304,9 @@ class LaddersTest {
         val names = test.exercises.map { norm(it.name) }
         // Fresh: straight after the warm-up and the handstand block.
         assertEquals(listOf("quickwarmup", "upperprimer", "chesttowallhandstand", "maxpulluptest", "maxdiptest", "maxpushuptest"), names.take(6))
-        // The heavy compounds it replaces are gone that day, nothing else is.
-        assertTrue(names.none { it in setOf("handstandpushup", "weightedpullup", "weighteddip") })
-        assertEquals(wed.exercises.size - 2 + 3, test.exercises.size)
+        // The heavy compounds it replaces are gone that day, nothing else is (v38: the muscle-up too).
+        assertTrue(names.none { it in setOf("handstandpushup", "weightedpullup", "weighteddip", "muscleup") })
+        assertEquals(wed.exercises.size - 3 + 3, test.exercises.size)
         // Same title, so history, ticks and the saved order still line up.
         assertEquals(wed.title, test.title)
         assertTrue(test.focus!!.startsWith("Max-rep test"))
@@ -365,8 +367,9 @@ class LaddersTest {
         assertTrue("standingsinglelegcurl" in gym)
         assertTrue("standingcalfraise" in gym)
         assertTrue("reardeltfly" in gym)
+        // v38: Wednesday and Saturday run one muscle-up track.
+        assertTrue("muscleup" in gym)
         // One day each at the gym: their own track.
-        assertTrue("muscleup" !in gym)
         assertTrue("handstandpushup" !in gym)
         assertTrue("weightedpullup" !in gym)
         // v24: Monday and Friday both press the 30 degree bench at 8-12, one track.
@@ -390,8 +393,8 @@ class LaddersTest {
 
     @Test
     fun `the muscle-up opens Saturday and starts at the plan's own level with no history`() {
-        // v33: the lower primer sits between the warm-up and the muscle-up.
-        assertEquals(listOf("Quick Warm Up", "Lower Primer", "Muscle-Up"), BUILD_DAYS.getValue(DayKey.SATURDAY).exercises.map { it.name }.take(3))
+        // v33: the lower primer sits between the warm-up and the skills. v38: the handstand comes first.
+        assertEquals(listOf("Quick Warm Up", "Lower Primer", "Chest-to-Wall Handstand", "Muscle-Up"), BUILD_DAYS.getValue(DayKey.SATURDAY).exercises.map { it.name }.take(4))
         val start = prescribe(program, plan(DayKey.SATURDAY, "Muscle-Up"), emptyList(), "2026-10-29", false)!!
         assertEquals("Muscle-Up", start.name)
         assertEquals(listOf(2, 2, 2, 2), start.reps)
@@ -714,7 +717,7 @@ class LaddersTest {
         val order = orderedExercises(p, BUILD_DAYS.getValue(DayKey.WEDNESDAY)).map { it.name }
         assertEquals(
             listOf(
-                "Quick Warm Up", "Upper Primer", "Chest-to-Wall Handstand", "Weighted Pull-Up", "Weighted Dip", "Machine Chest-Supported Row",
+                "Quick Warm Up", "Upper Primer", "Chest-to-Wall Handstand", "Muscle-Up", "Weighted Pull-Up", "Weighted Dip", "Machine Chest-Supported Row",
                 "Cable Lateral Raise", "Rear Delt Fly", "Tuck Front Lever", "Bayesian Cable Curl", "Dumbbell Overhead Triceps Extension",
             ),
             order,

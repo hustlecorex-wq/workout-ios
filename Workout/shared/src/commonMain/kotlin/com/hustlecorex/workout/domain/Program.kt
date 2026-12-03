@@ -243,6 +243,13 @@ private val CORE = ExerciseKind.CORE
 //     Sat, muscle-up Sat, HSPU Fri, back lever Mon. Never the two levers in one
 //     session, never the back lever after curls, the muscle-up after heavy
 //     pulling or the HSPU after heavy pressing.
+//   - v38 (2026-12-03), HIS ASK: A SKILL BLOCK OPENS EVERY LIFTING DAY. The
+//     handstand runs every lifting day until mastered (a mastered level is one
+//     set a day after that), so Thursday and Saturday open with it too: a
+//     straight-arm wall hold, light on the elbows. The muscle-up is twice a week,
+//     Wednesday and Saturday, 72 h apart (Wednesday 3 sets, Saturday the hard
+//     day with 4). The front lever stays Wednesday and Saturday, 72 h apart: a
+//     third day 48-72 h from both would have to be Monday, the back lever's day.
 //   - v22, FROM A REVIEW PASS: THE ELBOWS GET THURSDAY LIGHT. With skills on
 //     the leg days the elbows and shoulders worked every day from Wednesday to
 //     Monday's Muay Thai, and a tendon needs about 36 h to rebuild after a hard
@@ -332,11 +339,18 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),    DayKey.TUESDAY to restDay(DayKey.TUESDAY, "Rest", "Off. Fully off"),
     DayKey.WEDNESDAY to DayPlan(
-        key = DayKey.WEDNESDAY, title = "Upper A", focus = "Handstand, front lever, weighted pull-ups and dips, delts, arms",
+        key = DayKey.WEDNESDAY, title = "Upper A", focus = "Handstand, muscle-up, front lever, weighted pull-ups and dips, delts, arms",
         exercises = listOf(
             warmup("Bike or rope 3 min, wrist prep 3 min, 10 scapular pulls, 10 scapular push-ups. Straight-arm work never starts cold"),
             upperPrimer(),
             handstandBlock(3, "5 minutes, first thing. Stop when the line goes loose, never to failure"),
+            // v38 (his ask): the second muscle-up day, 72 h before Saturday's. Before the
+            // lever and the weighted pull-ups, never after heavy pulling. Same ladder and
+            // target as Saturday, so one history; 3 sets here, Saturday is the hard day.
+            mk(
+                "Muscle-Up", 3, "2-4", kind = MAIN, rest = 150, rir = "2",
+                note = "The lighter muscle-up day: crisp reps, stop two short, never grind. Tap Easier for negatives, or use a band. The lever and the weighted pull-ups come after",
+            ),
             skillHold(
                 "Tuck Front Lever", 4, "20", rest = 120,
                 note = "On the bar. Holds at about 80% of your best, stop when the hips drop. Too hard? Tap Easier",
@@ -380,10 +394,11 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),
     DayKey.THURSDAY to DayPlan(
-        key = DayKey.THURSDAY, title = "Lower A", focus = "Quads, hamstrings, calves, abs. The elbows' light day",
+        key = DayKey.THURSDAY, title = "Lower A", focus = "Handstand, quads, hamstrings, calves, abs. The elbows' light day",
         exercises = listOf(
             warmup("Bike 3 min, wrist prep, then 3 x 5 easy muscle-up transitions over a low bar with the feet on the floor. Smooth, never hard: today the elbows rest. Two easy hack squat sets"),
             lowerPrimer(),
+            handstandBlock(3, "5 minutes before the legs. A straight-arm wall hold, light on the elbows. Stop when the line goes loose"),
             mk(
                 "Hack Squat", 4, "6-10", kind = MAIN, weighted = true, rest = 180, rir = "1-2",
                 note = "Feet mid-platform, knees travel, full depth, 2 s down. No hack squat: Smith squat or leg press",
@@ -459,10 +474,11 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),
     DayKey.SATURDAY to DayPlan(
-        key = DayKey.SATURDAY, title = "Lower B", focus = "Muscle-up, front lever, hinge, single leg, calves, abs, biceps",
+        key = DayKey.SATURDAY, title = "Lower B", focus = "Handstand, muscle-up, front lever, hinge, single leg, calves, abs, biceps",
         exercises = listOf(
             warmup("Bike 3 min, wrist prep, 10 scapular pulls, 20 s false-grip hang, then two easy dumbbell Romanian deadlift sets"),
             lowerPrimer(),
+            handstandBlock(3, "5 minutes, first thing. Stop when the line goes loose, never to failure"),
             mk(
                 "Muscle-Up", 4, "2-4", kind = MAIN, rest = 150, rir = "2",
                 note = "The hard muscle-up day: pull to the lower chest, lean over the bar, no kip. Never grind a rep. Tap Easier for negatives, or use a band",
@@ -610,10 +626,11 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),
     DayKey.THURSDAY to DayPlan(
-        key = DayKey.THURSDAY, title = "Lower A · Home", focus = "Dumbbells only: cyclist squat, single-leg work, calves, abs. The elbows' light day",
+        key = DayKey.THURSDAY, title = "Lower A · Home", focus = "Dumbbells only: handstand, cyclist squat, single-leg work, calves, abs. The elbows' light day",
         exercises = listOf(
             warmup("Jumping jacks 3 min, wrist prep, 10 bodyweight squats, 10 hip hinges"),
             lowerPrimer(),
+            handstandBlock(3, "5 minutes before the legs. A straight-arm wall hold, light on the elbows. Stop when the line goes loose"),
             mk(
                 "Cyclist Squat", 4, "12-20", kind = MAIN, weighted = true, rest = 150, rir = "0-1",
                 note = "Stands in for the hack squat. Heels on a thick book, feet close, knees far forward, dumbbells at the sides, 3 s down",
@@ -682,10 +699,11 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),
     DayKey.SATURDAY to DayPlan(
-        key = DayKey.SATURDAY, title = "Lower B · Home", focus = "Dumbbells only: rows, hollow hold, single-leg hinge, split squat, calves, abs",
+        key = DayKey.SATURDAY, title = "Lower B · Home", focus = "Dumbbells only: handstand, rows, hollow hold, single-leg hinge, split squat, calves, abs",
         exercises = listOf(
             warmup("Jumping jacks 3 min, wrist prep, 10 bodyweight squats, 10 hip hinges"),
             lowerPrimer(),
+            handstandBlock(3, "5 minutes, first thing. Stop when the line goes loose, never to failure"),
             mk(
                 ONE_ARM_ROW, 3, "10-20", kind = ACC, weighted = true, rest = 120, rir = "0-1",
                 note = "Stands in for the muscle-up's pull. Pull hard and fast, lower for 3 s",
@@ -774,7 +792,7 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
 // ─── The program ──────────────────────────────────────────────────────────
 
 /** Bump on every plan revision. Must track WorkoutProgram's own `version` field. */
-const val PROGRAM_VERSION = 37
+const val PROGRAM_VERSION = 38
 
 /**
  * Brings a program already sitting in Room up to PROGRAM_VERSION, ported from
@@ -1053,7 +1071,8 @@ fun maxTestBase(name: String): String? = when (norm(name)) {
 fun isMaxTest(name: String): Boolean = maxTestBase(name) != null
 
 /** The heavy compounds the test takes the place of, so the elbows are not loaded twice that day. */
-private val REPLACED_BY_TEST = setOf("handstandpushup", "weightedpullup", "weighteddip")
+// v38: the Wednesday muscle-up too, so the pull-up test is run fresh.
+private val REPLACED_BY_TEST = setOf("handstandpushup", "weightedpullup", "weighteddip", "muscleup")
 
 /** The day with the tests straight after the warm-up and handstand block, while fresh. */
 fun maxTestDay(day: DayPlan): DayPlan {
