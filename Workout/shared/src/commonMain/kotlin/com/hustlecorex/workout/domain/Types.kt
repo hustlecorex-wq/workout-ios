@@ -441,7 +441,8 @@ data class ActiveSession(
 // 31 (v34): the primers keep only gym-normal moves, one Mobility routine replaces two.
 // 32 (v35): Wednesday's belt-off max set after the pull-ups and dips.
 // 33 (v36): the pec deck on Monday, a second cable curl on Saturday, rest by the research.
-const val SUGGESTION_RULE_VERSION = 33
+// 34 (v37): the cable rear delt fly on Friday.
+const val SUGGESTION_RULE_VERSION = 34
 
 // ─── What gets logged ─────────────────────────────────────────────────────
 

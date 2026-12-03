@@ -155,6 +155,8 @@ private val MACHINE = setOf(
     "standingsinglelegcurl",
     // v36: Monday's pec deck.
     "pecdeck",
+    // v37: Friday's cable rear delt fly.
+    "cablereardeltfly",
 )
 private val PLATE = setOf("lyingneckflexion", "lyingneckextension", "sidelyingneckraise")
 private val VEST = setOf(

@@ -129,6 +129,8 @@ private val MAP: Map<String, Map<Muscle, Double>> = mapOf(
     "inclinedumbbellfly" to mapOf(Muscle.CHEST to P),
     // v36: Monday's pec deck (the chest machine, not the reverse one).
     "pecdeck" to mapOf(Muscle.CHEST to P),
+    // v37: Friday's cable rear delt fly.
+    "cablereardeltfly" to mapOf(Muscle.REAR_DELTS to P),
     "dumbbellskullcrusher" to mapOf(Muscle.TRICEPS to P),
     "dumbbellpreachercurl" to mapOf(Muscle.BICEPS to P),
     "cyclistsquat" to mapOf(Muscle.QUADS to P, Muscle.GLUTES to S),

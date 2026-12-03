@@ -22,6 +22,7 @@ private val SWAPS: Map<String, Swap> = mapOf(
     "latpulldown" to Swap("Pull-Up", "Pulldown busy: pull-ups for reps, full hang at the bottom, chest to the bar. The vest goes on once 12 is clean"),
     "machinechestsupportedrow" to Swap("Chest-Supported Dumbbell Row", "Machine busy: chest on an incline bench, two dumbbells, elbows at 45 degrees, squeeze at the top"),
     "standingsinglelegcurl" to Swap("Seated Leg Curl", "Standing curl busy: seated leg curl, lean forward over the pad for more stretch, slow on the way back"),
+    "cablereardeltfly" to Swap("Rear Delt Fly", "Cables busy: dumbbells, chest on an incline bench, arms long, sweep wide, 1 s at the top"),
     "pecdeck" to Swap("Dumbbell Fly", "Pec deck busy: flat bench, a dumbbell in each hand, slight bend in the elbows, 2 s in the stretch at the bottom"),
 )
 

@@ -7,6 +7,10 @@ import com.hustlecorex.workout.domain.HOME_DAYS
 import com.hustlecorex.workout.domain.Implement
 import com.hustlecorex.workout.domain.Muscle
 import com.hustlecorex.workout.domain.PEC_DECK
+import com.hustlecorex.workout.domain.PROGRAM_VERSION
+import com.hustlecorex.workout.domain.CABLE_REAR_DELT_FLY
+import com.hustlecorex.workout.domain.REAR_DELT_FLY
+import com.hustlecorex.workout.domain.plannedMuscleSets
 import com.hustlecorex.workout.domain.PlannedExercise
 import com.hustlecorex.workout.domain.buildDefaultProgram
 import com.hustlecorex.workout.domain.implementOf
@@ -96,11 +100,26 @@ class V36Test {
             ),
         )
         val up = normalizeProgram(v35)
-        assertEquals(36, up.version)
+        assertEquals(PROGRAM_VERSION, up.version)
         val mon = orderedExercises(up, BUILD_DAYS.getValue(DayKey.MONDAY)).map { it.name }
         assertEquals(mon.indexOf("Straight-Arm Cable Pulldown") + 1, mon.indexOf(PEC_DECK))
         val sat = orderedExercises(up, BUILD_DAYS.getValue(DayKey.SATURDAY)).map { it.name }
         assertEquals(sat.indexOf("Cable Lateral Raise") + 1, sat.indexOf("Bayesian Cable Curl"))
         assertEquals("Dumbbell Shrug", sat.last())
+    }
+
+    @Test
+    fun `v37 the cable rear delt fly gives the rear delts a third day`() {
+        val fri = BUILD_DAYS.getValue(DayKey.FRIDAY).exercises
+        val fly = fri.single { it.name == CABLE_REAR_DELT_FLY }
+        assertEquals(3, fly.sets)
+        assertEquals(null, fly.ssGroup)
+        assertEquals(fri.last(), fly)
+        assertEquals(mapOf(Muscle.REAR_DELTS to 1.0), musclesOf(CABLE_REAR_DELT_FLY))
+        assertEquals(Implement.MACHINE, implementOf(CABLE_REAR_DELT_FLY))
+        assertEquals(REAR_DELT_FLY, swapOf(CABLE_REAR_DELT_FLY)!!.name)
+        assertTrue(HOME_DAYS.getValue(DayKey.FRIDAY).exercises.any { it.name == REAR_DELT_FLY && it.sets == 3 })
+        // Mon, Wed and Fri, 8.5 -> 11.5 weekly sets at the gym.
+        assertEquals(11.5, plannedMuscleSets(buildDefaultProgram(0L))[Muscle.REAR_DELTS]!!, 0.01)
     }
 }

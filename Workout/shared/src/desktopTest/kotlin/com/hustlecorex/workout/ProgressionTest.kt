@@ -445,7 +445,7 @@ class ProgressionTest {
         // v31: the three neck days (Mon, Thu, Sat) end with the dumbbell shrug.
         // v33: every lifting day has one more row, the mobility primer after the warm-up.
         assertEquals(9, BUILD_DAYS[DayKey.THURSDAY]!!.exercises.size)
-        assertEquals(10, BUILD_DAYS[DayKey.FRIDAY]!!.exercises.size)
+        assertEquals(11, BUILD_DAYS[DayKey.FRIDAY]!!.exercises.size) // v37: + cable rear delt fly
         assertEquals(13, BUILD_DAYS[DayKey.SATURDAY]!!.exercises.size) // v36: + Bayesian curl
         assertEquals(12, BUILD_DAYS[DayKey.MONDAY]!!.exercises.size) // v36: + pec deck
         // v26: supersets at the gym, his call. The home twins stay straight sets.

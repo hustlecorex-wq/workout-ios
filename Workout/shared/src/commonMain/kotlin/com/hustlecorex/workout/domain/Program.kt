@@ -168,6 +168,8 @@ const val ONE_ARM_ROW = "One-Arm Dumbbell Row"
 const val REAR_DELT_FLY = "Rear Delt Fly"
 /** v36: Monday's chest fly machine. Not the reverse pec deck (rear delts), which v26 retired. */
 const val PEC_DECK = "Pec Deck"
+/** v37: Friday's rear delt work on the cable crossover. */
+const val CABLE_REAR_DELT_FLY = "Cable Rear Delt Fly"
 
 /**
  * THE HANDSTAND BLOCK (v17). Monday, Wednesday and Friday open with the same
@@ -448,6 +450,12 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "Triceps Pushdown", 4, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "C", ssRest = 30,
                 note = "Rope, elbows pinned to the sides, full lockout. Easier on the elbows than skull crushers",
             ),
+            // v37 (his ask, 2026-12-03): rear delts on a third day, 48 h after Wednesday's.
+            // Same cable crossover as superset C. Alone: with the raise it would be two delt lifts.
+            mk(
+                CABLE_REAR_DELT_FLY, 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                note = "Cables at shoulder height, cross them: left hand on the right cable. Arms long, pull wide and back, 1 s at the end. Rear delts",
+            ),
         ),
     ),
     DayKey.SATURDAY to DayPlan(
@@ -667,6 +675,10 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "Incline Dumbbell Curl", 4, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Lean back so the arm hangs behind you. Slow lower, full stretch",
             ),
+            mk(
+                REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                note = "Stands in for the cable rear delt fly. Seated, chest on the thighs, arms long, sweep wide",
+            ),
         ),
     ),
     DayKey.SATURDAY to DayPlan(
@@ -762,7 +774,7 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
 // ─── The program ──────────────────────────────────────────────────────────
 
 /** Bump on every plan revision. Must track WorkoutProgram's own `version` field. */
-const val PROGRAM_VERSION = 36
+const val PROGRAM_VERSION = 37
 
 /**
  * Brings a program already sitting in Room up to PROGRAM_VERSION, ported from

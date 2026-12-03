@@ -159,7 +159,7 @@ class V26Test {
         assertFalse("Reverse Pec Deck" in names)
         assertFalse("Rear Delt Raise" in names)
         assertEquals(2, BUILD_DAYS.values.flatMap { it.exercises }.count { it.name == REAR_DELT_FLY })
-        assertEquals(2, HOME_DAYS.values.flatMap { it.exercises }.count { it.name == REAR_DELT_FLY })
+        assertEquals(3, HOME_DAYS.values.flatMap { it.exercises }.count { it.name == REAR_DELT_FLY }) // v37: + Friday
         assertEquals(REAR_DELT_FLY, aliasExerciseName("Rear Delt Raise"))
         // The machine's stack numbers are not dumbbell kilos, so they stay their own history.
         assertEquals("Reverse Pec Deck", aliasExerciseName("Reverse Pec Deck"))
@@ -192,7 +192,7 @@ class V26Test {
         assertEquals(
             listOf(
                 "Quick Warm Up", "Upper Primer", "Chest-to-Wall Handstand", "Handstand Push-Up", "Incline Dumbbell Press", "Lat Pulldown",
-                "Incline Dumbbell Fly", "Incline Dumbbell Curl", "Cable Lateral Raise", "Triceps Pushdown",
+                "Incline Dumbbell Fly", "Incline Dumbbell Curl", "Cable Lateral Raise", "Triceps Pushdown", "Cable Rear Delt Fly",
             ),
             orderedExercises(p, day(DayKey.FRIDAY)).map { it.name },
         )
