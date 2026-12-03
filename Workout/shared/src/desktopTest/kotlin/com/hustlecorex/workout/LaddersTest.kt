@@ -98,7 +98,7 @@ class LaddersTest {
 
     @Test
     fun `v21 is the gym week, upper and lower in turn, each lifting day with a home twin`() {
-        assertEquals(35, PROGRAM_VERSION)
+        assertEquals(36, PROGRAM_VERSION)
         assertEquals(listOf("Upper A", "Lower A", "Upper B", "Lower B", "Upper C"), LIFT_DAYS.map { BUILD_DAYS.getValue(it).title })
         assertEquals(LIFT_DAYS.map { BUILD_DAYS.getValue(it).title + " · Home" }, LIFT_DAYS.map { HOME_DAYS.getValue(it).title })
         assertTrue(BUILD_DAYS.getValue(DayKey.SUNDAY).isRest)
@@ -115,11 +115,15 @@ class LaddersTest {
         // Side delts on all five days.
         assertEquals(18, sets("Cable Lateral Raise", "Machine Lateral Raise", "Lateral Raise"))
         assertEquals(5, LIFT_DAYS.count { d -> BUILD_DAYS.getValue(d).exercises.any { musclesOf(it.name)[Muscle.SIDE_DELTS] == 1.0 } })
-        // Arms: the weakest part of the photos.
-        assertEquals(11, sets("Bayesian Cable Curl", "Incline Dumbbell Curl", "Hammer Curl"))
+        // Arms: the weakest part of the photos. v36: a second Bayesian curl on Saturday.
+        assertEquals(14, sets("Bayesian Cable Curl", "Incline Dumbbell Curl", "Hammer Curl"))
         assertEquals(11, sets("Dumbbell Overhead Triceps Extension", "Triceps Pushdown", "One-Arm Overhead Triceps Extension"))
         // Upper chest pressed twice at 30 degrees, plus the incline fly (v24: all dumbbells, v29: fly at 4 sets).
         assertEquals(11, sets("Incline Dumbbell Press", "Incline Dumbbell Fly"))
+        // v36: the pec deck for the middle and lower chest. Chest lands at 18, the top of its band.
+        assertEquals(3, sets("Pec Deck"))
+        assertEquals(18.0, plannedMuscleSets(program)[Muscle.CHEST]!!, 0.01)
+        assertEquals(19.0, plannedMuscleSets(program)[Muscle.BICEPS]!!, 0.01)
         // v22: one hard day each for the muscle-up and the HSPU.
         assertEquals(4, sets("Muscle-Up"))
         assertEquals(3, sets("Handstand Push-Up"))

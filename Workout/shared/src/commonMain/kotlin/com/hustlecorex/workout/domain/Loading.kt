@@ -153,6 +153,8 @@ private val MACHINE = setOf(
     "machinechestsupportedrow",
     // v32: the standing single-leg curl replaced the lying curl. The number is per leg.
     "standingsinglelegcurl",
+    // v36: Monday's pec deck.
+    "pecdeck",
 )
 private val PLATE = setOf("lyingneckflexion", "lyingneckextension", "sidelyingneckraise")
 private val VEST = setOf(

@@ -446,8 +446,8 @@ class ProgressionTest {
         // v33: every lifting day has one more row, the mobility primer after the warm-up.
         assertEquals(9, BUILD_DAYS[DayKey.THURSDAY]!!.exercises.size)
         assertEquals(10, BUILD_DAYS[DayKey.FRIDAY]!!.exercises.size)
-        assertEquals(12, BUILD_DAYS[DayKey.SATURDAY]!!.exercises.size)
-        assertEquals(11, BUILD_DAYS[DayKey.MONDAY]!!.exercises.size)
+        assertEquals(13, BUILD_DAYS[DayKey.SATURDAY]!!.exercises.size) // v36: + Bayesian curl
+        assertEquals(12, BUILD_DAYS[DayKey.MONDAY]!!.exercises.size) // v36: + pec deck
         // v26: supersets at the gym, his call. The home twins stay straight sets.
         assertTrue(BUILD_DAYS.values.any { d -> d.exercises.any { it.ssGroup != null } })
         assertTrue(HOME_DAYS.values.all { d -> d.exercises.all { it.ssGroup == null } })

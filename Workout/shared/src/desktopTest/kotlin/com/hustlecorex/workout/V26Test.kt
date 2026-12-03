@@ -81,12 +81,16 @@ class V26Test {
             ),
             pairs(DayKey.FRIDAY),
         )
-        // His change: calves with the crunch, the lateral raise alone.
+        // His change: calves with the crunch. v36: the lateral raise pairs with the second cable curl.
         assertEquals(
-            mapOf("A" to listOf("Standing Single-Leg Curl", "Leg Extension"), "B" to listOf("Standing Calf Raise", "Cable Crunch")),
+            mapOf(
+                "A" to listOf("Standing Single-Leg Curl", "Leg Extension"),
+                "B" to listOf("Standing Calf Raise", "Cable Crunch"),
+                "C" to listOf("Cable Lateral Raise", "Bayesian Cable Curl"),
+            ),
             pairs(DayKey.SATURDAY),
         )
-        assertTrue("Cable Lateral Raise" in straight(DayKey.SATURDAY))
+        assertTrue("Pec Deck" in straight(DayKey.MONDAY))
         assertTrue(REAR_DELT_FLY in straight(DayKey.WEDNESDAY))
         assertTrue("Machine Lateral Raise" in straight(DayKey.THURSDAY))
     }
@@ -202,7 +206,7 @@ class V26Test {
         // B where the curl sat, C after it (new to that order, so after its plan neighbour), then A.
         assertEquals(
             // v31: the shrug follows the rear delt fly, its plan neighbour (a real saved order gets it appended last by normalizeProgram).
-            listOf("Cable Lateral Raise", "Hammer Curl", "One-Arm Overhead Triceps Extension", REAR_DELT_FLY, "Dumbbell Shrug", "Incline Dumbbell Press", "Straight-Arm Cable Pulldown"),
+            listOf("Cable Lateral Raise", "Hammer Curl", "One-Arm Overhead Triceps Extension", REAR_DELT_FLY, "Dumbbell Shrug", "Incline Dumbbell Press", "Straight-Arm Cable Pulldown", "Pec Deck"),
             // v33: the primer slots in after the warm-up, its plan neighbour.
             order.drop(4),
         )

@@ -166,6 +166,8 @@ const val RING_ROW = "Ring Row"
 const val ONE_ARM_ROW = "One-Arm Dumbbell Row"
 /** v26: replaces the reverse pec deck at the gym, and is the home "Rear Delt Raise" renamed. */
 const val REAR_DELT_FLY = "Rear Delt Fly"
+/** v36: Monday's chest fly machine. Not the reverse pec deck (rear delts), which v26 retired. */
+const val PEC_DECK = "Pec Deck"
 
 /**
  * THE HANDSTAND BLOCK (v17). Monday, Wednesday and Friday open with the same
@@ -210,7 +212,7 @@ private fun skillHold(name: String, sets: Int, pass: String, rest: Int, note: St
  * every day on purpose: one history, and `sharedAcrossDays` needs one target per name.
  */
 private fun shrugs() = mk(
-    "Dumbbell Shrug", 2, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+    "Dumbbell Shrug", 2, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
     note = "Last lift of the day. Straight up, pause 1 s at the top, no rolling. The rest of the neck work is the Neck Session at home",
 )
 
@@ -266,12 +268,21 @@ private val CORE = ExerciseKind.CORE
 //         time and long enough that each muscle still gets its old rest.
 //     `rest` stays the rest a lift gets alone. About 50 minutes a week saved.
 //     The home twins stay straight sets.
+//   - v36 (2026-12-03): REST BY THE RESEARCH, on every straight set. Hypertrophy
+//     is a little better with more than 60 s between sets, with no clear gain past
+//     about 90 s (Singer 2024 meta-analysis); heavy compounds keep more reps with
+//     2-3 min (Schoenfeld 2016: 3 min beat 1 min). So: heavy compounds 150-180 s,
+//     other compounds 150 s, isolation 90 s. A one-arm or one-leg lift rests while
+//     the other side works (about 40 s), so it needs 30 s less on the clock:
+//     one-arm raises 60, unilateral compounds 120. Skills and holds keep their own
+//     rests (practice, not fatigue), and supersets keep theirs: there each muscle
+//     rests for both breaks plus the partner's set.
 //   - THE HOME TWIN of every day is HOME_DAYS below: same muscles, same set
 //     counts, dumbbells to 16 kg, his bench and the floor.
 
 val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
     DayKey.MONDAY to DayPlan(
-        key = DayKey.MONDAY, title = "Upper C", focus = "Handstand, back lever, upper chest, delts, arms",
+        key = DayKey.MONDAY, title = "Upper C", focus = "Handstand, back lever, chest, delts, arms",
         exercises = listOf(
             warmup("Rope 3 min, wrist prep 3 min, 10 scapular pulls, 10 scapular push-ups"),
             upperPrimer(),
@@ -288,6 +299,13 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
             mk(
                 "Straight-Arm Cable Pulldown", 3, "12-15", kind = ACC, weighted = true, rest = 60, rir = "1", ss = "A", ssRest = 45,
                 note = "Arms nearly straight, sweep the bar to the thighs, big stretch at the top. Lats, and it feeds the front lever",
+            ),
+            // v36 (his ask, 2026-12-03): chest is a weak point and 11 of its 15 weekly sets
+            // were incline. The pec deck trains the middle and lower chest through a full
+            // stretch. Alone: paired with the press, two chest lifts would cost reps.
+            mk(
+                PEC_DECK, 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                note = "Seat so the handles sit at mid-chest, slight bend in the elbows. Slow back into the stretch, 1 s squeeze. Middle and lower chest",
             ),
             // B: side delts on the cable + biceps with a dumbbell, side by side.
             mk(
@@ -345,7 +363,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
             ),
             // Alone: paired with the row or the raise it would work the same part of the shoulder.
             mk(
-                REAR_DELT_FLY, 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                REAR_DELT_FLY, 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Dumbbells, chest on an incline bench, arms long. Sweep wide, 1 s at the top. Rear delts",
             ),
             // C: biceps + triceps. The curl on the cable, the dumbbell extension right beside it (v28).
@@ -387,7 +405,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "No swing, 3 s down. Tap Harder for toes to the bar",
             ),
             mk(
-                "Machine Lateral Raise", 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Machine Lateral Raise", 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Lead with the elbows, 1 s at the top. Last set to failure, then 5-8 half reps",
             ),
             shrugs(),
@@ -433,7 +451,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
         ),
     ),
     DayKey.SATURDAY to DayPlan(
-        key = DayKey.SATURDAY, title = "Lower B", focus = "Muscle-up, front lever, hinge, single leg, calves, abs",
+        key = DayKey.SATURDAY, title = "Lower B", focus = "Muscle-up, front lever, hinge, single leg, calves, abs, biceps",
         exercises = listOf(
             warmup("Bike 3 min, wrist prep, 10 scapular pulls, 20 s false-grip hang, then two easy dumbbell Romanian deadlift sets"),
             lowerPrimer(),
@@ -450,7 +468,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "A dumbbell in each hand, the load is per dumbbell. Hips back until the hamstrings stop you, dumbbells slide down the legs. Never to failure",
             ),
             mk(
-                "Bulgarian Split Squat", 3, "8-12", kind = ACC, weighted = true, rest = 90, rir = "1",
+                "Bulgarian Split Squat", 3, "8-12", kind = ACC, weighted = true, rest = 120, rir = "1",
                 note = "Per leg, dumbbells in both hands. Front knee travels, deep stretch",
             ),
             // A: hamstrings + quads.
@@ -462,7 +480,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "Leg Extension", 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1", ss = "A", ssRest = 45,
                 note = "Seat reclined. Half reps in the bottom half after the last set",
             ),
-            // B: calves + abs (his call, 2026-11-02). The lateral raise below goes alone.
+            // B: calves + abs (his call, 2026-11-02).
             mk(
                 "Standing Calf Raise", 4, "8-12", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "B", ssRest = 30,
                 note = "Knees straight, 2 s pause in the stretch",
@@ -471,9 +489,16 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "Cable Crunch", 3, "10-15", kind = CORE, weighted = true, rest = 60, rir = "1", ss = "B", ssRest = 30,
                 note = "Kneel, rope by the head, curl the ribs to the hips. Hips stay still",
             ),
+            // C (v36, his ask, 2026-12-03): side delts + biceps at one cable. Arms are the
+            // weakest part of the photos, so the biceps get a fourth day. Same curl and rep
+            // target as Wednesday, so both days share one history.
             mk(
-                "Cable Lateral Raise", 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Cable Lateral Raise", 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "C", ssRest = 30,
                 note = "Fifth delt day. Last set to failure",
+            ),
+            mk(
+                "Bayesian Cable Curl", 3, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "C", ssRest = 30,
+                note = "Same curl as Wednesday. Face away from the cable, arm behind you, full stretch at the bottom. Reps per arm",
             ),
             shrugs(),
         ),
@@ -506,19 +531,23 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Stands in for the back lever. Hands behind you, fingers back, hips up, arms straight",
             ),
             mk(
-                "Incline Dumbbell Press", 3, "8-15", kind = ACC, weighted = true, rest = 120, rir = "0-1",
+                "Incline Dumbbell Press", 3, "8-15", kind = ACC, weighted = true, rest = 150, rir = "0-1",
                 note = "Bench at 30 degrees, 3 s down into the stretch",
             ),
             mk(
-                "Straight-Arm Pullover", 3, "12-20", kind = ACC, weighted = true, rest = 75, rir = "0-1",
+                "Straight-Arm Pullover", 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Stands in for the straight-arm pulldown. Elbows in, 2 s pause behind the head",
+            ),
+            mk(
+                "Dumbbell Fly", 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                note = "Stands in for the pec deck. Flat on the bench, slight bend in the elbows, 2 s in the stretch",
             ),
             mk(
                 "Lateral Raise", 4, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
                 note = "One arm, lean away from the door frame. Last set to failure",
             ),
             mk(
-                "Hammer Curl", 4, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Hammer Curl", 4, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Neutral grip, no swing. Builds the brachialis, which widens the arm",
             ),
             mk(
@@ -526,7 +555,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Per side. Elbow up, full stretch behind the head",
             ),
             mk(
-                REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 45, rir = "0-1",
+                REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Seated, chest on the thighs, arms long, sweep wide",
             ),
             shrugs(),
@@ -543,15 +572,15 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Stands in for the front lever. Lower back pressed down, arms by the ears. Stop when the back lifts",
             ),
             mk(
-                ONE_ARM_ROW, 4, "10-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                ONE_ARM_ROW, 4, "10-20", kind = ACC, weighted = true, rest = 120, rir = "0-1",
                 note = "Stands in for the pull-ups. Knee and hand on the bench, elbow to the hip, let the shoulder sink at the bottom, 2 s pause",
             ),
             mk(
-                "Deficit Push-Up", 3, "10-20", kind = ACC, rest = 90, rir = "0-1",
+                "Deficit Push-Up", 3, "10-20", kind = ACC, rest = 150, rir = "0-1",
                 note = "Stands in for the dips. Hands on the dumbbells, chest below the hands, 2 s pause at the bottom. Past 20, a backpack with a dumbbell in it",
             ),
             mk(
-                "Chest-Supported Dumbbell Row", 3, "10-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                "Chest-Supported Dumbbell Row", 3, "10-20", kind = ACC, weighted = true, rest = 150, rir = "0-1",
                 note = "Chest on the incline bench, elbows at 45 degrees, squeeze at the top",
             ),
             mk(
@@ -559,11 +588,11 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "One arm, hold the door frame and lean away so the bottom is loaded. Last set to failure",
             ),
             mk(
-                REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 45, rir = "0-1",
+                REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Seated, chest on the thighs, arms long, sweep wide",
             ),
             mk(
-                "Incline Dumbbell Curl", 3, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Incline Dumbbell Curl", 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Stands in for the cable curl. Arm hangs behind you, full stretch",
             ),
             mk(
@@ -578,7 +607,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
             warmup("Jumping jacks 3 min, wrist prep, 10 bodyweight squats, 10 hip hinges"),
             lowerPrimer(),
             mk(
-                "Cyclist Squat", 4, "12-20", kind = MAIN, weighted = true, rest = 120, rir = "0-1",
+                "Cyclist Squat", 4, "12-20", kind = MAIN, weighted = true, rest = 150, rir = "0-1",
                 note = "Stands in for the hack squat. Heels on a thick book, feet close, knees far forward, dumbbells at the sides, 3 s down",
             ),
             mk(
@@ -590,11 +619,11 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Stands in for the leg curl. Heels on a towel, hips up, slide out slowly. One leg once 15 is easy",
             ),
             mk(
-                "Single-Leg Calf Raise", 4, "12-20", kind = ACC, weighted = true, rest = 45, rir = "0-1",
+                "Single-Leg Calf Raise", 4, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
                 note = "On a stair edge, dumbbell in the same hand. 2 s pause in the stretch",
             ),
             mk(
-                "Reverse Crunch", 3, "10-20", kind = CORE, rest = 60, rir = "1",
+                "Reverse Crunch", 3, "10-20", kind = CORE, rest = 90, rir = "1",
                 note = "Stands in for the leg raise. Hold the bench or a stair, curl the hips off the floor, 3 s down",
             ),
             mk(
@@ -615,15 +644,15 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Before any other pressing. Head to a cushion, neutral neck, no arch in the lower back. The one HSPU day",
             ),
             mk(
-                "Incline Dumbbell Press", 4, "8-15", kind = ACC, weighted = true, rest = 120, rir = "0-1",
+                "Incline Dumbbell Press", 4, "8-15", kind = ACC, weighted = true, rest = 150, rir = "0-1",
                 note = "Bench at 30 degrees, 3 s down. At 16 kg the app adds reps, then slow reps, then half reps",
             ),
             mk(
-                "Incline Dumbbell Fly", 3, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Incline Dumbbell Fly", 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Bench at 30 degrees, 2 s in the stretch, slight bend in the elbows",
             ),
             mk(
-                "Straight-Arm Pullover", 3, "12-20", kind = ACC, weighted = true, rest = 75, rir = "0-1",
+                "Straight-Arm Pullover", 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Stands in for the pulldown. Across the bench, elbows in, 2 s pause behind the head",
             ),
             mk(
@@ -631,11 +660,11 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "One arm, lean away from the door frame. Last set to failure",
             ),
             mk(
-                "Dumbbell Skull Crusher", 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Dumbbell Skull Crusher", 3, "12-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Stands in for the EZ bar. Lying on the bench, lower beside the head, elbows still",
             ),
             mk(
-                "Incline Dumbbell Curl", 4, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
+                "Incline Dumbbell Curl", 4, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Lean back so the arm hangs behind you. Slow lower, full stretch",
             ),
         ),
@@ -646,7 +675,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
             warmup("Jumping jacks 3 min, wrist prep, 10 bodyweight squats, 10 hip hinges"),
             lowerPrimer(),
             mk(
-                ONE_ARM_ROW, 3, "10-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                ONE_ARM_ROW, 3, "10-20", kind = ACC, weighted = true, rest = 120, rir = "0-1",
                 note = "Stands in for the muscle-up's pull. Pull hard and fast, lower for 3 s",
             ),
             skillHold(
@@ -658,7 +687,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Stands in for the Romanian deadlift. Per side, two dumbbells, standing on the bottom stair. Slow down into the stretch",
             ),
             mk(
-                "Bulgarian Split Squat", 3, "8-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                "Bulgarian Split Squat", 3, "8-15", kind = ACC, weighted = true, rest = 120, rir = "0-1",
                 note = "Per leg, dumbbells in both hands, rear foot on the bench. Deep stretch",
             ),
             mk(
@@ -670,16 +699,20 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 note = "Stands in for the leg extension. Body straight, lean back from the knees",
             ),
             mk(
-                "Single-Leg Calf Raise", 4, "12-20", kind = ACC, weighted = true, rest = 45, rir = "0-1",
+                "Single-Leg Calf Raise", 4, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
                 note = "On a stair edge, dumbbell in the same hand. 2 s pause in the stretch",
             ),
             mk(
-                "Weighted Crunch", 3, "10-20", kind = CORE, weighted = true, rest = 60, rir = "1",
+                "Weighted Crunch", 3, "10-20", kind = CORE, weighted = true, rest = 90, rir = "1",
                 note = "Stands in for the cable crunch. Lie over a rolled towel, dumbbell on the chest, curl the ribs down",
             ),
             mk(
                 "Lateral Raise", 3, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1",
                 note = "Fifth delt day. Last set to failure",
+            ),
+            mk(
+                "Incline Dumbbell Curl", 3, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+                note = "Stands in for the cable curl. Arm hangs behind you, full stretch",
             ),
             shrugs(),
         ),
@@ -729,7 +762,7 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
 // ─── The program ──────────────────────────────────────────────────────────
 
 /** Bump on every plan revision. Must track WorkoutProgram's own `version` field. */
-const val PROGRAM_VERSION = 35
+const val PROGRAM_VERSION = 36
 
 /**
  * Brings a program already sitting in Room up to PROGRAM_VERSION, ported from

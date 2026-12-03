@@ -439,7 +439,9 @@ data class ActiveSession(
 // 29 (v32): the lying leg curl is the standing single-leg curl on Thursday and Saturday.
 // 30 (v33): the mobility primer after every warm-up, stretches hold a fixed time.
 // 31 (v34): the primers keep only gym-normal moves, one Mobility routine replaces two.
-const val SUGGESTION_RULE_VERSION = 32
+// 32 (v35): Wednesday's belt-off max set after the pull-ups and dips.
+// 33 (v36): the pec deck on Monday, a second cable curl on Saturday, rest by the research.
+const val SUGGESTION_RULE_VERSION = 33
 
 // ─── What gets logged ─────────────────────────────────────────────────────
 

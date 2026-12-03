@@ -127,6 +127,8 @@ private val MAP: Map<String, Map<Muscle, Double>> = mapOf(
     // v21: the home twins. The two body-line holds are not mapped, like every hold.
     "chestsupporteddumbbellrow" to mapOf(Muscle.LATS to P, Muscle.BICEPS to S, Muscle.REAR_DELTS to S),
     "inclinedumbbellfly" to mapOf(Muscle.CHEST to P),
+    // v36: Monday's pec deck (the chest machine, not the reverse one).
+    "pecdeck" to mapOf(Muscle.CHEST to P),
     "dumbbellskullcrusher" to mapOf(Muscle.TRICEPS to P),
     "dumbbellpreachercurl" to mapOf(Muscle.BICEPS to P),
     "cyclistsquat" to mapOf(Muscle.QUADS to P, Muscle.GLUTES to S),
