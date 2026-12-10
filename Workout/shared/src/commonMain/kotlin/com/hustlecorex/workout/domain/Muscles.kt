@@ -22,6 +22,8 @@ enum class Muscle(val label: String, val targetLo: Int, val targetHi: Int, val h
     CALVES("Calves", 8, 12, 0xFFA28BFF),
     ABS("Abs", 6, 10, 0xFF5AA9FF),
     NECK("Neck", 6, 9, 0xFFFFB547),
+    // v39: direct work only; 10 sets while ramping in, 16 after.
+    FOREARMS("Forearms", 8, 16, 0xFF3FE0D0),
 }
 
 private val P = 1.0
@@ -137,6 +139,11 @@ private val MAP: Map<String, Map<Muscle, Double>> = mapOf(
     "reversenordic" to mapOf(Muscle.QUADS to P),
     "slidinglegcurl" to mapOf(Muscle.HAMSTRINGS to P),
     "reversecrunch" to mapOf(Muscle.ABS to P),
+    // v39: the forearm lifts.
+    "dumbbellwristcurl" to mapOf(Muscle.FOREARMS to P),
+    "reversecurl" to mapOf(Muscle.FOREARMS to P),
+    "dumbbellreversecurl" to mapOf(Muscle.FOREARMS to P),
+    "reversewristcurl" to mapOf(Muscle.FOREARMS to P),
     "weightedcrunch" to mapOf(Muscle.ABS to P),
     "deficitpushup" to mapOf(Muscle.CHEST to P, Muscle.TRICEPS to S),
     // The neck target is per direction, so each of the three directions

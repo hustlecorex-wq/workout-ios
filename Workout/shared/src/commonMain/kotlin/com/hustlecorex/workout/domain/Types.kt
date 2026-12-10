@@ -443,7 +443,8 @@ data class ActiveSession(
 // 33 (v36): the pec deck on Monday, a second cable curl on Saturday, rest by the research.
 // 34 (v37): the cable rear delt fly on Friday.
 // 35 (v38): the handstand every lifting day, the muscle-up Wednesday and Saturday.
-const val SUGGESTION_RULE_VERSION = 35
+// 36 (v39): forearms on Monday and Wednesday.
+const val SUGGESTION_RULE_VERSION = 36
 
 // ─── What gets logged ─────────────────────────────────────────────────────
 

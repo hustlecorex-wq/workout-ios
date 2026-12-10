@@ -170,6 +170,11 @@ const val REAR_DELT_FLY = "Rear Delt Fly"
 const val PEC_DECK = "Pec Deck"
 /** v37: Friday's rear delt work on the cable crossover. */
 const val CABLE_REAR_DELT_FLY = "Cable Rear Delt Fly"
+/** v39: the direct forearm work, Monday and Wednesday. */
+const val WRIST_CURL = "Dumbbell Wrist Curl"
+const val REVERSE_CURL = "Reverse Curl"
+const val DB_REVERSE_CURL = "Dumbbell Reverse Curl"
+const val REVERSE_WRIST_CURL = "Reverse Wrist Curl"
 
 /**
  * THE HANDSTAND BLOCK (v17). Monday, Wednesday and Friday open with the same
@@ -216,6 +221,27 @@ private fun skillHold(name: String, sets: Int, pass: String, rest: Int, note: St
 private fun shrugs() = mk(
     "Dumbbell Shrug", 2, "10-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
     note = "Last lift of the day. Straight up, pause 1 s at the top, no rolling. The rest of the neck work is the Neck Session at home",
+)
+
+/**
+ * v39 (2026-12-10), his ask: the best forearms he can build. Last on Monday and
+ * Wednesday, so the grip is never tired for skills or pulling (Tuesday is off,
+ * Thursday is legs). Starts at 2, 2 and 1 sets while the tendons adapt; 3, 3 and 2
+ * is the target after three weeks.
+ */
+private fun forearms(home: Boolean = false) = listOf(
+    mk(
+        WRIST_CURL, 2, "10-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+        note = "Forearm on the bench, palm up, hand over the edge. Let the dumbbell roll to the fingers, then curl all the way up. Per arm",
+    ),
+    mk(
+        if (home) DB_REVERSE_CURL else REVERSE_CURL, 2, "8-15", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+        note = if (home) "Two dumbbells, palms down, elbows by the sides, no swing" else "EZ bar, palms down, elbows by the sides, no swing",
+    ),
+    mk(
+        REVERSE_WRIST_CURL, 1, "15-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
+        note = "Forearm on the bench, palm down. Light dumbbell, lift the back of the hand, 2 s down. Per arm",
+    ),
 )
 
 private fun restDay(key: DayKey, title: String, focus: String) =
@@ -335,6 +361,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 REAR_DELT_FLY, 4, "12-20", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "C", ssRest = 30,
                 note = "Dumbbells, chest on an incline bench, arms long. Sweep wide, 1 s at the top. Rear delts",
             ),
+            *forearms().toTypedArray(),
             shrugs(),
         ),
     ),    DayKey.TUESDAY to restDay(DayKey.TUESDAY, "Rest", "Off. Fully off"),
@@ -391,6 +418,7 @@ val BUILD_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "Dumbbell Overhead Triceps Extension", 3, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1", ss = "C", ssRest = 30,
                 note = "Both hands on one dumbbell, elbows by the ears, lower it behind the head to a full stretch. Long head of the triceps",
             ),
+            *forearms().toTypedArray(),
         ),
     ),
     DayKey.THURSDAY to DayPlan(
@@ -582,6 +610,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 REAR_DELT_FLY, 3, "15-20", kind = ACC, weighted = true, rest = 90, rir = "0-1",
                 note = "Seated, chest on the thighs, arms long, sweep wide",
             ),
+            *forearms(home = true).toTypedArray(),
             shrugs(),
         ),
     ),
@@ -623,6 +652,7 @@ val HOME_DAYS: Map<DayKey, DayPlan> = mapOf(
                 "One-Arm Overhead Triceps Extension", 3, "10-15", kind = ACC, weighted = true, rest = 60, rir = "0-1",
                 note = "One dumbbell, elbow up, full stretch behind the head",
             ),
+            *forearms(home = true).toTypedArray(),
         ),
     ),
     DayKey.THURSDAY to DayPlan(
@@ -792,7 +822,7 @@ fun deloadDays(build: Map<DayKey, DayPlan>): Map<DayKey, DayPlan> {
 // ─── The program ──────────────────────────────────────────────────────────
 
 /** Bump on every plan revision. Must track WorkoutProgram's own `version` field. */
-const val PROGRAM_VERSION = 38
+const val PROGRAM_VERSION = 39
 
 /**
  * Brings a program already sitting in Room up to PROGRAM_VERSION, ported from

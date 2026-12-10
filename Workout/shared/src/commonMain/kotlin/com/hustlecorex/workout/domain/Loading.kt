@@ -138,9 +138,11 @@ private val DUMBBELL = setOf(
     "reardeltfly",
     // v28: Wednesday's triceps extension, both hands on one dumbbell.
     "dumbbelloverheadtricepsextension",
+    // v39: the forearm lifts.
+    "dumbbellwristcurl", "dumbbellreversecurl", "reversewristcurl",
 )
 // v21: the Smith machine and the EZ bar count as barbells: plates, no ceiling.
-private val BARBELL = setOf("backsquat", "squat", "romaniandeadlift", "deadlift", "frontsquat", "inclinesmithpress", "skullcrusher")
+private val BARBELL = setOf("backsquat", "squat", "romaniandeadlift", "deadlift", "frontsquat", "inclinesmithpress", "skullcrusher", "reversecurl")
 private val BELT = setOf("weightedpullup", "weighteddip", "deadhang", "muscleup", "jumpingmuscleup")
 private val MACHINE = setOf(
     "legextension", "seatedlegcurl", "lyinglegcurl", "standingcalfraise",
