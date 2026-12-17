@@ -107,6 +107,7 @@ import com.hustlecorex.workout.domain.extrasOn
 import com.hustlecorex.workout.domain.moveTargets
 import com.hustlecorex.workout.data.MovePrefs
 import com.hustlecorex.workout.data.TickBridge
+import com.hustlecorex.workout.data.Today
 import com.hustlecorex.workout.domain.coreLifts
 import com.hustlecorex.workout.domain.MusicCall
 import com.hustlecorex.workout.domain.musicForActivity
@@ -235,9 +236,11 @@ fun HomeScreen(
     val haptic = rememberHaptics()
     val context = LocalContext.current
 
-    val today = remember { todayISO() }
-    val todayKey = remember { todayDayKey() }
-    val dates = remember { weekDates() }
+    // Follows the calendar: the iPhone keeps the app in memory overnight.
+    remember { Today.refresh(); 0 }
+    val today by Today.iso.collectAsState()
+    val todayKey = remember(today) { todayDayKey() }
+    val dates = remember(today) { weekDates() }
 
     val program by remember { repo.program() }.collectAsState(initial = null)
     val live by remember { repo.liveSession() }.collectAsState(initial = null)
@@ -245,9 +248,9 @@ fun HomeScreen(
     val ticks by remember(dates) { repo.completions(dates.first(), dates.last()) }.collectAsState(initial = emptyList())
     val allLogs by remember { repo.logs() }.collectAsState(initial = emptyList())
     val trends by remember { repo.trends() }.collectAsState(initial = emptyMap())
-    val game by remember { repo.game() }.collectAsState(initial = null)
+    val game by remember(today) { repo.game() }.collectAsState(initial = null)
 
-    var selected by remember { mutableStateOf(todayKey) }
+    var selected by remember(today) { mutableStateOf(todayKey) }
 
     remember { BodyStore.load(context); 0 }
     val weights by BodyStore.weights.collectAsState()

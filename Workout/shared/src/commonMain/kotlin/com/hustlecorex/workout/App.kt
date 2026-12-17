@@ -50,6 +50,7 @@ import com.hustlecorex.workout.ui.session.Cues
 import kotlinx.coroutines.flow.first
 import com.hustlecorex.workout.data.GamePrefs
 import com.hustlecorex.workout.data.SessionRecovery
+import com.hustlecorex.workout.data.Today
 import com.hustlecorex.workout.data.WorkoutGraph
 import com.hustlecorex.workout.domain.BadgeState
 import com.hustlecorex.workout.domain.Rank
@@ -121,9 +122,15 @@ fun onAppStart() {
     DailyReminder.refresh(context)
 }
 
-/** The app came back to the front: rebuild the reminder text for the days ahead. */
+/**
+ * The app came back to the front: move to today, pull what other apps wrote meanwhile (the
+ * Morning Focus weigh-in) and rebuild the reminder text for the days ahead.
+ */
 fun onAppForeground() {
-    DailyReminder.refresh(Context.app)
+    val context = Context.app
+    Today.refresh()
+    WorkoutGraph.repository(context).pullOnForeground()
+    DailyReminder.refresh(context)
 }
 
 @Composable

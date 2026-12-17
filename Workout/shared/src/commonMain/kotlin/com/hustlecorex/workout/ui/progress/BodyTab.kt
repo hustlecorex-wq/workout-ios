@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.hustlecorex.workout.data.Today
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +38,6 @@ import com.hustlecorex.workout.domain.WorkoutProgram
 import com.hustlecorex.workout.domain.addDaysIso
 import com.hustlecorex.workout.domain.mondayOfIso
 import com.hustlecorex.workout.domain.plannedMuscleSets
-import com.hustlecorex.workout.domain.todayISO
 import com.hustlecorex.workout.domain.weeklyMuscleSets
 import com.hustlecorex.workout.ui.Hcx
 import com.hustlecorex.workout.ui.components.ChartPoint
@@ -59,7 +60,7 @@ import com.hustlecorex.workout.platform.Math
  */
 @Composable
 internal fun BodyTab(workouts: List<ActivityLog>, weights: Map<String, Double>, program: WorkoutProgram?) {
-    val today = remember { todayISO() }
+    val today by Today.iso.collectAsState()
     var range by remember { mutableStateOf(1) }
     var week by remember { mutableStateOf(0) }
     var sel by remember { mutableStateOf<Int?>(null) }

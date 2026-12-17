@@ -28,8 +28,9 @@ import kotlin.concurrent.Volatile
  *
  * The PC dashboard is the other half. A weight saved here goes out through the
  * outbox to PUT /api/health/weight-day (one row per date, so fixing a typo
- * edits rather than duplicates), and a weight typed on the PC comes back on
- * the next launch through refresh().
+ * edits rather than duplicates), and a weight logged anywhere else (Morning
+ * Focus, the PC) comes back through refresh(), on launch and every time the app
+ * comes to the front.
  */
 object BodyStore {
     private const val PREFS = "body_store"
@@ -70,7 +71,7 @@ object BodyStore {
         load(context)
         _weights.value = _weights.value + (date to kg)
         persist(context)
-        Outbox.add(context, "PUT", "/api/health/weight-day", HubApi.weightBody(date, kg))
+        Outbox.add(context, "PUT", HubApi.WEIGHT_DAY, HubApi.weightBody(date, kg))
         AppScope.io.launch { Outbox.flush(context) }
     }
 
@@ -88,17 +89,31 @@ object BodyStore {
         persist(context)
     }
 
-    /** Pulls weights typed on the PC and whether this month's photos exist. */
+    /**
+     * The server's copy wins, so a weight logged or fixed elsewhere replaces the one held here.
+     * The phone's copy stays for a day still owed to the server (`pending`) and for a day saved
+     * while the fetch was in flight (`now` differs from `before`).
+     */
+    internal fun mergeWeights(
+        before: Map<String, Double>,
+        now: Map<String, Double>,
+        remote: Map<String, Double>,
+        pending: Set<String>,
+    ): Map<String, Double> = now + remote + now.filter { (day, kg) -> day in pending || before[day] != kg }
+
+    /** Pulls weights logged elsewhere and whether this month's photos exist. */
     suspend fun refresh(context: Context) {
         load(context)
         val c = Calendar.getInstance()
         c.add(Calendar.DAY_OF_MONTH, -60)
         val since = "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+        val before = _weights.value
+        // Read on both sides of the fetch: a queued write can be sent while it is in flight.
+        val owed = Outbox.pendingWeightDates(context)
         runCatching { HubApi.fetchWeights(since) }.onSuccess { remote ->
             if (remote.isNotEmpty()) {
-                // Local wins for a date it already has: that write may still be
-                // sitting in the outbox, and the server copy is the older one.
-                _weights.value = remote + _weights.value
+                val pending = owed + Outbox.pendingWeightDates(context)
+                _weights.value = mergeWeights(before, _weights.value, remote, pending)
                 persist(context)
             }
         }

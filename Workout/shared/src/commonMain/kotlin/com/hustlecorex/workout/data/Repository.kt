@@ -246,6 +246,21 @@ class WorkoutRepository(
     }
 
     /**
+     * BACK TO THE FRONT. syncOnLaunch() runs once per process and the iPhone keeps the process
+     * for days, while other apps write meanwhile: Morning Focus saves the morning weight straight
+     * to the server. So the dashboard half is pulled again every time the app is opened.
+     */
+    fun pullOnForeground() {
+        val context = appContext ?: return
+        AppScope.io.launch {
+            BodyStore.load(context)
+            runCatching { Outbox.flush(context) }
+            runCatching { BodyStore.refresh(context) }
+            TickBridge.push(context, this@WorkoutRepository)
+        }
+    }
+
+    /**
      * A FRESH INSTALL PICKS UP THE CYCLE WHERE THE OTHER PHONE IS.
      *
      * The week counter runs from program.cycleStartDate, which never leaves the phone. A new

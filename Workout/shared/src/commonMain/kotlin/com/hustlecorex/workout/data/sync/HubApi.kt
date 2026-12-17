@@ -60,6 +60,8 @@ object HubApi {
 
     // ─── Weight ───────────────────────────────────────────────────────────
 
+    const val WEIGHT_DAY = "/api/health/weight-day"
+
     fun weightBody(date: String, kg: Double): String =
         buildJsonObject { put("date", date); put("weight", kg); put("source", "phone") }.toString()
 
@@ -153,6 +155,16 @@ object Outbox {
             write(context, JsonArray(read(context) + job))
         }
     }
+
+    /** The days with a weigh-in still waiting to be sent. For those the phone's copy is the newer one. */
+    fun pendingWeightDates(context: Context): Set<String> =
+        synchronized(lock) { read(context) }.mapNotNull { job ->
+            runCatching {
+                val o = job.jsonObject
+                if (o["p"]?.jsonPrimitive?.content != HubApi.WEIGHT_DAY) return@runCatching null
+                Json.parseToJsonElement(o["b"]!!.jsonPrimitive.content).jsonObject["date"]?.jsonPrimitive?.content
+            }.getOrNull()
+        }.toSet()
 
     /** Returns how many jobs are still waiting. */
     suspend fun flush(context: Context): Int = flushing.withLock {
